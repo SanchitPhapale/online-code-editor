@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f6f8" />
+    <meta
+      name="description"
+      content="A private cloud workspace for your code and notes."
+    />
+    <title>Code Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Sanchit Cloud Editor Favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230d1424'/%3E%3Cpath d='M17 20h30v6H23v6h18a6 6 0 0 1 6 6v6a6 6 0 0 1-6 6H17v-6h24v-6H23a6 6 0 0 1-6-6z' fill='url(%23g)'/%3E%3Cpath d='M12 15l-5 5 5 5M52 15l5 5-5 5' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/dialog/dialog.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/matchesonscrollbar.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <section id="loginScreen" class="login-screen">
+      <div class="login-card">
+        <div class="brand-mark"><span class="brand-glyph">⌘</span></div>
+        <p class="eyebrow">PRIVATE CLOUD WORKSPACE</p>
+        <h1>Online Code Editor</h1>
+        <p class="login-subtitle">
+          Your code and notes, ready wherever you are.
+        </p>
+        <form id="loginForm" class="login-form">
+          <label for="passwordInput">Workspace password</label>
+          <div class="password-wrap">
+            <input
+              id="passwordInput"
+              type="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              id="togglePassword"
+              class="icon-button"
+              aria-label="Show password"
+            >
+              ◉
+            </button>
+          </div>
+          <p id="loginError" class="form-error" role="alert"></p>
+          <button class="primary-button login-button" type="submit">
+            Unlock workspace <span>→</span>
+          </button>
+        </form>
+        <div class="login-foot">
+          <span class="status-dot"></span> Private access · Encrypted session
+        </div>
+      </div>
+      <div class="login-credit">
+        Made with care by
+        <a href="https://sanchitbuilds-com.onrender.com/" target="_blank" rel="noopener"
+          >SanchitBuilds.com</a
+        >
+      </div>
+    </section>
+
+    <div id="appShell" class="app-shell hidden">
+      <header class="topbar">
+        <div class="brand-area">
+          <button
+            id="mobileMenuButton"
+            class="icon-button mobile-menu-button"
+            aria-label="Toggle navigation"
+          >
+            ☰
+          </button>
+          <div class="brand-mark small"><span class="brand-glyph">⌘</span></div>
+          <div class="brand-copy">
+            <strong>Online Code Editor</strong
+            ><span>Your personal code workspace</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="connection-state">
+            <span class="status-dot"></span
+            ><span id="connectionLabel">Cloud connected</span>
+          </div>
+          <button
+            id="themeButton"
+            class="icon-button"
+            title="Toggle theme"
+            aria-label="Toggle theme"
+          >
+            ◐
+          </button>
+          <button id="logoutButton" class="text-button">
+            Lock workspace <span>↗</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside id="sidebar" class="sidebar">
+          <div class="sidebar-heading">
+            <span>WORKSPACE</span
+            ><button
+              id="sidebarCollapse"
+              class="icon-button subtle"
+              title="Collapse sidebar"
+            >
+              ‹
+            </button>
+          </div>
+          <button class="nav-item active" data-view="files">
+            <span class="nav-icon">▤</span><span>All files</span><kbd>⌘ 1</kbd>
+          </button>
+          <button class="nav-item" data-view="recent">
+            <span class="nav-icon">◷</span><span>Recent files</span>
+          </button>
+          <button class="nav-item" data-view="favorites">
+            <span class="nav-icon">☆</span><span>Favorites</span>
+          </button>
+          <button class="nav-item" data-view="trash">
+            <span class="nav-icon">▱</span><span>Recycle bin</span
+            ><span id="trashBadge" class="count-badge">0</span>
+          </button>
+          <div class="sidebar-divider"></div>
+          <div class="tree-heading">
+            <span>FILE EXPLORER</span>
+            <div class="tree-actions">
+              <button
+                id="newFileButton"
+                class="icon-button subtle"
+                title="New file"
+              >
+                ＋</button
+              ><button
+                id="newFolderButton"
+                class="icon-button subtle"
+                title="New folder"
+              >
+                ▱
+              </button>
+            </div>
+          </div>
+          <div id="fileTree" class="file-tree">
+            <div class="tree-empty">
+              Your workspace is ready.<br />Create your first file.
+            </div>
+          </div>
+          <div class="sidebar-bottom">
+            <button class="nav-item" data-view="activity">
+              <span class="nav-icon">↺</span><span>Activity history</span>
+            </button>
+            <button class="nav-item" data-view="about">
+              <span class="nav-icon">ⓘ</span><span>About</span>
+            </button>
+            <div class="storage-card">
+              <div class="storage-top">
+                <span>WORKSPACE</span><span id="storageFileCount">0 files</span>
+              </div>
+              <div class="storage-track"><span id="storageBar"></span></div>
+              <p>Small files, safely stored in your cloud.</p>
+            </div>
+            <div class="sidebar-credit">
+              Built by
+              <a href="https://sanchitbuilds-com.onrender.com/" target="_blank" rel="noopener"
+                >SanchitBuilds.com</a
+              >
+            </div>
+          </div>
+        </aside>
+
+        <main class="main-panel">
+          <div id="welcomeView" class="welcome-view">
+            <div class="welcome-content">
+              <div class="welcome-icon">⌘</div>
+              <p class="eyebrow">YOUR WORKSPACE</p>
+              <h1>A clear space<br />for your next idea.</h1>
+              <p class="welcome-description">
+                Keep your code, notes and snippets together. Pick up where you
+                left off, from any device.
+              </p>
+              <div class="welcome-actions">
+                <button id="welcomeNewFile" class="primary-button">
+                  ＋ Create a file</button
+                ><button id="welcomeNewFolder" class="secondary-button">
+                  ＋ New folder
+                </button>
+              </div>
+              <div class="welcome-tips">
+                <span>⌘</span> Your changes stay in sync through MongoDB Atlas.
+              </div>
+            </div>
+          </div>
+
+          <section id="editorView" class="editor-view hidden">
+            <div class="editor-toolbar">
+              <div class="breadcrumbs">
+                <span class="crumb-muted">Workspace</span><span>/</span
+                ><strong id="editorFileName">Untitled.txt</strong
+                ><span id="dirtyIndicator" class="dirty-dot hidden"></span>
+              </div>
+              <div class="editor-actions">
+                <button
+                  id="findButton"
+                  class="tool-button"
+                  title="Find and replace"
+                >
+                  ⌕ <span>Find</span>
+                </button>
+                <button
+                  id="formatButton"
+                  class="tool-button"
+                  title="Format document"
+                >
+                  ≡ <span>Format</span>
+                </button>
+                <button
+                  id="historyButton"
+                  class="tool-button"
+                  title="Version history"
+                >
+                  ◷ <span>History</span>
+                </button>
+                <button id="saveButton" class="primary-button save-button">
+                  Save <span>⌘S</span>
+                </button>
+                <button
+                  id="fileMoreButton"
+                  class="icon-button"
+                  title="More file actions"
+                >
+                  •••
+                </button>
+              </div>
+            </div>
+            <div class="editor-subtoolbar">
+              <div class="file-tab">
+                <span id="fileTypeIcon">◇</span
+                ><span id="tabFileName">Untitled.txt</span
+                ><span id="tabDirty" class="tab-dirty hidden">●</span>
+              </div>
+              <div class="editor-preferences">
+                <button
+                  id="wrapButton"
+                  class="mini-tool active"
+                  title="Toggle line wrapping"
+                >
+                  ↵ Wrap</button
+                ><button
+                  id="fontMinus"
+                  class="mini-tool"
+                  title="Decrease font size"
+                >
+                  A−</button
+                ><button
+                  id="fontPlus"
+                  class="mini-tool"
+                  title="Increase font size"
+                >
+                  A＋
+                </button>
+              </div>
+            </div>
+            <div class="editor-container">
+              <textarea id="codeEditor"></textarea>
+            </div>
+            <div class="editor-statusbar">
+              <div>
+                <span id="languageLabel">Plain text</span
+                ><span class="status-separator">·</span
+                ><span id="lineColumn">Ln 1, Col 1</span
+                ><span class="status-separator">·</span><span>UTF-8</span>
+              </div>
+              <div>
+                <span id="saveStatus">All changes saved</span
+                ><span class="status-separator">·</span
+                ><span id="fileSize">0 B</span>
+              </div>
+            </div>
+          </section>
+
+          <section id="listView" class="list-view hidden">
+            <div class="page-heading">
+              <div>
+                <p class="eyebrow" id="listEyebrow">YOUR WORKSPACE</p>
+                <h1 id="listTitle">All files</h1>
+                <p id="listDescription">Everything you keep in one place.</p>
+              </div>
+              <div class="page-actions">
+                <button id="listNewFolder" class="secondary-button">
+                  ＋ Folder</button
+                ><button id="listNewFile" class="primary-button">
+                  ＋ New file
+                </button>
+              </div>
+            </div>
+            <div id="listContent" class="list-content"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="contextMenu" class="context-menu hidden"></div>
+    <div id="modalBackdrop" class="modal-backdrop hidden">
+      <div
+        id="modalCard"
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+      ></div>
+    </div>
+    <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/markdown/markdown.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/searchcursor.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/search.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/dialog/dialog.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prettier/3.4.2/standalone.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prettier/3.4.2/plugins/html.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prettier/3.4.2/plugins/babel.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prettier/3.4.2/plugins/postcss.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
